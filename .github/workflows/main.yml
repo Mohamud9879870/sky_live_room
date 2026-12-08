@@ -20,17 +20,28 @@ jobs:
           flutter-version: '3.24.5'
           cache: true
 
-      - name: Check directory and install dependencies
+      - name: Locate Flutter project and get packages
         run: |
-          pwd
-          ls -la
+          PUBSPEC_PATH=$(find . -maxdepth 3 -name "pubspec.yaml" | head -n 1)
+          if [ -z "$PUBSPEC_PATH" ]; then
+            echo "Error: pubspec.yaml not found in repository!"
+            ls -la
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$PUBSPEC_PATH")
+          echo "Found project at: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
           flutter pub get
 
-      - name: Build APK
-        run: flutter build apk --release
+      - name: Build Debug APK
+        run: |
+          PUBSPEC_PATH=$(find . -maxdepth 3 -name "pubspec.yaml" | head -n 1)
+          PROJECT_DIR=$(dirname "$PUBSPEC_PATH")
+          cd "$PROJECT_DIR"
+          flutter build apk --debug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: sky-live-room-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: sky-live-room-debug-apk
+          path: '**/build/app/outputs/flutter-apk/app-debug.apk'
