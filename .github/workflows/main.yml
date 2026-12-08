@@ -1,3 +1,4 @@
+
 name: Build Android APK
 
 on:
@@ -26,7 +27,10 @@ jobs:
           channel: stable
 
       - name: Install dependencies
-        run: flutter pub get
+        run: |
+          pwd
+          ls -la
+          flutter pub get
 
       - name: Build release APK
         run: flutter build apk --release
