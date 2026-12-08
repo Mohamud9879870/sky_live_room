@@ -24,8 +24,13 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-
-      - name: Install dependencies
+- name: Install dependencies
+        run: |
+          pwd
+          ls -la
+          cat pubspec.yaml
+          flutter pub get
+      
         run: |
           pwd
           ls -la
