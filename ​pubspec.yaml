@@ -1,22 +1,21 @@
 name: sky_live_room
-description: "Sky_Live1 غرفة بث صوتي مباشر وموسيقى"
+description: Sky Live Room Flutter application.
 publish_to: 'none'
+
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.4.0 <4.0.0'
+  sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
-  agora_rtc_engine: ^6.3.2
-  permission_handler: ^11.3.1
-  audioplayers: ^6.1.0
+  cupertino_icons: ^1.0.8
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^4.0.0
+  flutter_lints: ^5.0.0
 
 flutter:
   uses-material-design: true
