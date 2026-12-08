@@ -30,12 +30,6 @@ jobs:
           ls -la
           cat pubspec.yaml
           flutter pub get
-      
-        run: |
-          pwd
-          ls -la
-          cat pubspec.yaml
-          flutter pub get
 
       - name: Build release APK
         run: flutter build apk --release
@@ -43,5 +37,5 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-release-apk
+         - name: app-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
