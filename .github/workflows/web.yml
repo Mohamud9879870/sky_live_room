@@ -33,12 +33,17 @@ jobs:
 
       - name: Locate project and build web
         run: |
+          set -e
           PUBSPEC_PATH=$(find . -maxdepth 3 -name "pubspec.yaml" | head -n 1)
+          if [ -z "$PUBSPEC_PATH" ]; then
+            echo "No pubspec.yaml found"
+            exit 1
+          fi
           PROJECT_DIR=$(dirname "$PUBSPEC_PATH")
           cd "$PROJECT_DIR"
           flutter create --platforms=web .
           flutter pub get
-          flutter build web --release --base-href "/sky_live_room/"
+          flutter build web --release --no-wasm-dry-run --base-href "/sky_live_room/"
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
