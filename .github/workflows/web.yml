@@ -1,10 +1,11 @@
+
 name: Build and Deploy Flutter Web
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -12,15 +13,12 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
-  cancel-in-progress: false
+  group: pages
+  cancel-in-progress: true
 
 jobs:
   build-web:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout repository
@@ -29,31 +27,49 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          channel: stable
+          cache: true
 
       - name: Locate project and build web
+        shell: bash
         run: |
-          set -e
-          PUBSPEC_PATH=$(find . -maxdepth 3 -name "pubspec.yaml" | head -n 1)
-          if [ -z "$PUBSPEC_PATH" ]; then
-            echo "No pubspec.yaml found"
+          PUBSPEC=$(find . -name pubspec.yaml \
+            -not -path '*/.dart_tool/*' \
+            -not -path '*/build/*' \
+            -print -quit)
+
+          if [ -z "$PUBSPEC" ]; then
+            echo "ERROR: pubspec.yaml not found"
             exit 1
           fi
-          PROJECT_DIR=$(dirname "$PUBSPEC_PATH")
+
+          PROJECT_DIR=$(dirname "$PUBSPEC")
+          echo "Project found: $PROJECT_DIR"
+
           cd "$PROJECT_DIR"
-          flutter create --platforms=web .
+
+          flutter doctor
           flutter pub get
-          flutter build web --release --no-wasm-dry-run --base-href "/sky_live_room/"
+          flutter build web --release --no-wasm-dry-run \
+            --base-href "/${GITHUB_REPOSITORY#*/}/"
+
+          mkdir -p "$GITHUB_WORKSPACE/site"
+          cp -r build/web/. "$GITHUB_WORKSPACE/site/"
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "**/build/web"
+          path: site
 
   deploy:
-    needs: build-web
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    needs: build-web
+
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
